@@ -1,0 +1,62 @@
+[
+  {
+    "rule_id": "590647b81ef6d777",
+    "draft_type": "case_fact_summary",
+    "rule_text": "Use 'v.' to separate parties in the case overview",
+    "source_edit_ids": [
+      "b244a0e4fa856535"
+    ],
+    "confidence": 1.0,
+    "active": true,
+    "created_at": 1776627128.300512,
+    "updated_at": 1776627128.300512
+  },
+  {
+    "rule_id": "2a9080fd576eba4d",
+    "draft_type": "case_fact_summary",
+    "rule_text": "Use 'Hon.' as a title for judges",
+    "source_edit_ids": [
+      "b244a0e4fa856535"
+    ],
+    "confidence": 1.0,
+    "active": true,
+    "created_at": 1776627128.3017936,
+    "updated_at": 1776627128.3017936
+  },
+  {
+    "rule_id": "3951dc76d000c90c",
+    "draft_type": "case_fact_summary",
+    "rule_text": "Use parentheses to clarify party names in the background facts",
+    "source_edit_ids": [
+      "b244a0e4fa856535"
+    ],
+    "confidence": 1.0,
+    "active": true,
+    "created_at": 1776627128.3030112,
+    "updated_at": 1776627128.3030112
+  },
+  {
+    "rule_id": "36438d7507aeca93",
+    "draft_type": "case_fact_summary",
+    "rule_text": "Use a colon to separate document names from dates in the key documents section",
+    "source_edit_ids": [
+      "b244a0e4fa856535"
+    ],
+    "confidence": 1.0,
+    "active": true,
+    "created_at": 1776627128.304341,
+    "updated_at": 1776627128.304341
+  },
+  {
+    "rule_id": "7eab48882bafc706",
+    "draft_type": "case_fact_summary",
+    "rule_text": "Include dollar amounts for key financial figures, such as deposits",
+    "source_edit_ids": [
+      "b244a0e4fa856535"
+    ],
+    "confidence": 1.0,
+    "active": true,
+    "created_at": 1776627128.305677,
+    "updated_at": 1776627128.305677
+  }
+]
