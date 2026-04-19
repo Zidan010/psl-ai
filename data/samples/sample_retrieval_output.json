@@ -1,0 +1,36 @@
+{
+  "query": "outstanding liens mechanics lien property",
+  "total_found": 4,
+  "index_type": "FAISS IndexFlatIP (cosine)",
+  "embedding_backend": "tfidf",
+  "chunks": [
+    {
+      "chunk_id": "title_review_summary__chunk_0",
+      "filename": "title_review_summary.pdf",
+      "relevance_score": 0.5915,
+      "chunk_index": 0,
+      "snippet": "PEARSON SPECTER LITT LLP\nTITLE REVIEW SUMMARY\n==========================================================\nFile Reference :  PSL-2024-TR-0892\nPrepared By  :  Harvey Specter, Senior Partner\nReview Date  "
+    },
+    {
+      "chunk_id": "title_review_summary__chunk_1",
+      "filename": "title_review_summary.pdf",
+      "relevance_score": 0.5464,
+      "chunk_index": 1,
+      "snippet": "foot strip\nalong northern boundary, recorded 1987, Book 1102/88.\n\nV. TITLE EXCEPTIONS AND OBSERVATIONS\n- Mechanics Lien must be released or bonded before close.\n- 2017 survey on file; updated ALTA sur"
+    },
+    {
+      "chunk_id": "legal_notice__chunk_0",
+      "filename": "legal_notice.pdf",
+      "relevance_score": 0.5322,
+      "chunk_index": 0,
+      "snippet": "NOTICE OF DEFAULT AND DEMAND FOR CURE\n==========================================================\nDate  :  April 2, 2024\nReference :  PSL/ND/2024/0044\nTO:\n  Orion Real Estate Fund II LP\n  c/o Orion Ass"
+    },
+    {
+      "chunk_id": "legal_notice__chunk_1",
+      "filename": "legal_notice.pdf",
+      "relevance_score": 0.5237,
+      "chunk_index": 1,
+      "snippet": "d certificate of insurance per\n  Lease Exhibit C specifications.\n\nFAILURE TO CURE\nFailure to cure will result in Landlord exercising all\nrights under the Lease and New York law, including\ntermination "
+    }
+  ]
+}

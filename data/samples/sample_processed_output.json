@@ -1,0 +1,39 @@
+{
+  "document_id": "title_review_summary",
+  "filename": "title_review_summary.pdf",
+  "total_pages": 2,
+  "total_chunks": 2,
+  "char_count": 1744,
+  "extraction_methods": [
+    "direct"
+  ],
+  "structured_metadata": {
+    "source_file": "title_review_summary.pdf",
+    "file_reference": "PSL-2024-TR-0892",
+    "date": [
+      "March 14, 2024",
+      "June 3, 2019",
+      "May 28, 2019",
+      "January 9, 2024",
+      "February 1, 2024"
+    ],
+    "dollar_amounts": [
+      "$4,200,000",
+      "$87,500",
+      "$3,200"
+    ],
+    "document_type": "Deed"
+  },
+  "processing_notes": [],
+  "full_text_preview": "PEARSON SPECTER LITT LLP\nTITLE REVIEW SUMMARY\n==========================================================\nFile Reference :  PSL-2024-TR-0892\nPrepared By  :  Harvey Specter, Senior Partner\nReview Date  :  March 14, 2024\nProperty Addr  :  1420 Fifth Avenue, New York, NY 10028\nClient  :  Coastal Development Partners LLC\nI. PROPERTY IDENTIFICATION\nLegal Description: Lot 14, Block 22, Manhattan Grid\n  S...",
+  "chunks": [
+    {
+      "chunk_id": "title_review_summary__chunk_0",
+      "text_preview": "PEARSON SPECTER LITT LLP\nTITLE REVIEW SUMMARY\n==========================================================\nFile Reference :  PSL-2024-TR-0892\nPrepared B"
+    },
+    {
+      "chunk_id": "title_review_summary__chunk_1",
+      "text_preview": "foot strip\nalong northern boundary, recorded 1987, Book 1102/88.\n\nV. TITLE EXCEPTIONS AND OBSERVATIONS\n- Mechanics Lien must be released or bonded bef"
+    }
+  ]
+}
