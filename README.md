@@ -401,7 +401,24 @@ python -m pytest tests/test_api.py -v
 No API key is needed to run tests — Groq calls are mocked.
 
 ---
+## Sample Inputs and Outputs
 
+The `data/samples/` folder contains real request/response pairs for every stage
+of the workflow, showing the system working end-to-end on the sample legal dataset.
+
+| File | Endpoint | What it shows |
+|---|---|---|
+| `sample_processed_output.json` | `POST /documents/upload` | Extracted text, metadata, and chunks from `title_review_summary.pdf` |
+| `sample_retrieval_output.json` | `POST /retrieve` | Ranked evidence passages retrieved for a query about property liens |
+| `sample_draft_output.json` | `POST /drafts/generate` | A complete grounded title review summary with evidence attribution |
+| `sample_improvement_output.json` | `POST /improvement/edit` | An operator edit submission and the style rules the system extracted from it |
+
+These files follow the structure `request → response` so you can see exactly
+what was sent and what the system returned. The `sample_draft_output.json` is
+the most important — it shows a real generated draft alongside the exact evidence
+chunks it was grounded in, demonstrating that no facts were invented.
+
+---
 ## Sample documents
 
 Running `python scripts/generate_samples.py` creates 6 synthetic legal PDFs in `data/raw/`. They simulate real-world messy inputs:
