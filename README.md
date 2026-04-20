@@ -1,45 +1,71 @@
-# PSL AI — Document Understanding & Grounded Drafting System
+# PSL AI — Legal Document System
 
-> An internal AI workflow for Pearson Specter Litt LLP that processes messy legal documents, retrieves grounded evidence via FAISS, generates structured drafts, and continuously improves from operator edits.
+An internal workflow for Pearson Specter Litt that processes messy legal PDFs, retrieves grounded evidence, generates structured legal drafts, and learns from operator edits to improve over time.
 
 ---
 
-## Quick Start
+## What it does
+
+1. **Document Processing** — upload any PDF (digital, scanned, noisy, handwritten); the system extracts text with OCR fallback, cleans it, and splits it into sentence-level chunks ready for search
+2. **Grounded Retrieval** — search across all indexed documents using a three-stage pipeline (semantic search + keyword matching + diversity filtering); every result shows exactly which document and passage it came from
+3. **Draft Generation** — generate structured legal documents (memos, case summaries, title reviews, checklists, notices) using only evidence retrieved from your documents — the model cannot invent facts
+4. **Improvement from Edits** — edit a generated draft, submit both versions, and the system learns your style preferences and applies them automatically to all future drafts of the same type
+
+---
+
+## Requirements
+
+- Python 3.10+
+- A [Groq API key](https://console.groq.com) (free tier available)
+- Tesseract OCR — optional, only needed for scanned/image PDFs
+  ```bash
+  # Ubuntu/Debian
+  sudo apt-get install tesseract-ocr
+
+  # macOS
+  brew install tesseract
+  ```
+
+---
+
+## Setup
 
 ```bash
 # 1. Clone the repo
-git clone <repo-url> && cd psl-ai
+git clone <repo-url>
+cd psl-ai
 
-# 2. Install dependencies
+# 2. Install Python dependencies
 pip install -r requirements.txt
 
-# Optional — install Tesseract for OCR on scanned pages
-# Ubuntu/Debian : sudo apt-get install tesseract-ocr
-# macOS         : brew install tesseract
-
-# 3. Configure environment
+# 3. Set your API key
 cp .env.example .env
-# Edit .env and set your GROQ_API_KEY
+# Open .env and set: GROQ_API_KEY=your_key_here
 
-# 4. Generate sample legal documents
+# 4. Generate the sample legal documents
 python scripts/generate_samples.py
 
-# 5. Start the API server
+# 5. Start the server
 python main.py
-# → http://localhost:8000
-# → http://localhost:8000/docs  (interactive API docs)
 ```
+
+The server runs at `http://localhost:8000`.
+Interactive API docs are at `http://localhost:8000/docs`.
 
 ---
 
-## System Capabilities
+## Environment Variables
 
-| Capability | Description |
-|---|---|
-| **Document Processing** | Extracts text from PDFs via PyMuPDF with automatic Tesseract OCR fallback for scanned/noisy pages. Cleans, structures, and chunks content. |
-| **Grounded Retrieval** | FAISS `IndexFlatIP` (exact cosine similarity) over dense embeddings. Every response includes inspectable source chunks with relevance scores. |
-| **Draft Generation** | Generates structured legal drafts (6 types) via Groq (Llama 3.3 70B), grounded in retrieved evidence only. Unsupported claims are flagged `[INSUFFICIENT EVIDENCE]`. |
-| **Improvement Loop** | Captures operator edits → Claude extracts reusable style rules → rules are injected into all future prompts of the same draft type automatically. |
+All settings live in `.env`. Only one is required:
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `GROQ_API_KEY` | **Yes** | — | Your Groq API key |
+| `GROQ_MODEL` | No | `llama-3.3-70b-versatile` | Model used for draft generation and rule extraction |
+| `EMBEDDING_MODEL` | No | `all-MiniLM-L6-v2` | Sentence-transformers model for semantic search |
+| `FAISS_INDEX_DIR` | No | `./data/faiss_index` | Where the vector index is stored |
+| `DATA_DIR` | No | `./data` | Root data directory |
+| `LOG_LEVEL` | No | `INFO` | Logging verbosity |
 
 ---
 
@@ -47,261 +73,296 @@ python main.py
 
 ```
 psl-ai/
-├── main.py                              ← uvicorn entry point
+├── main.py                          ← start the server
 ├── requirements.txt
-├── .env.example
-├── .gitignore
-├── README.md
+├── .env
 │
 ├── src/
 │   ├── document_processor/
-│   │   └── processor.py                 ← OCR pipeline, chunking, metadata
+│   │   └── processor.py             ← PDF extraction, OCR, cleaning, chunking
 │   ├── retrieval/
-│   │   └── engine.py                    ← FAISS + JSON metadata sidecar
+│   │   └── engine.py                ← FAISS + BM25 + MMR retrieval pipeline
 │   ├── draft_generator/
-│   │   └── generator.py                 ← grounded drafting via Claude
+│   │   └── generator.py             ← grounded draft generation via Groq
 │   ├── improvement/
-│   │   └── loop.py                      ← edit capture, rule learning, injection
+│   │   └── loop.py                  ← edit capture, rule learning, rule injection
 │   ├── api/
-│   │   ├── app.py                       ← all FastAPI routes (16 endpoints)
-│   │   └── schemas.py                   ← Pydantic request/response models
+│   │   ├── app.py                   ← all FastAPI endpoints
+│   │   └── schemas.py               ← request/response models
 │   └── utils/
-│       ├── config.py                    ← settings from environment
-│       └── logger.py                    ← structured logging
+│       ├── config.py                ← settings
+│       └── logger.py                ← logging setup
 │
 ├── scripts/
-│   └── generate_samples.py              ← creates 6 synthetic legal PDFs
+│   └── generate_samples.py          ← creates 6 sample legal PDFs
 │
-├── tests/
-│   ├── test_document_processor.py       ← 10 tests
-│   ├── test_retrieval_engine.py         ← 15 tests (FAISS + TFIDFEmbedder)
-│   ├── test_improvement_loop.py         ← 12 tests
-│   └── test_api.py                      ← 9 tests
+├── tests/                           ← 80 tests across 4 modules
 │
 ├── data/
-│   ├── raw/                             ← input PDFs
-│   ├── processed/                       ← extracted JSON per document
-│   ├── faiss_index/                     ← index.faiss + metadata.db
-│   └── samples/                         ← example API outputs
+│   ├── raw/                         ← input PDFs go here
+│   ├── processed/                   ← extracted text saved as JSON
+│   ├── faiss_index/                 ← vector index (index.faiss + metadata.json)
+│   ├── edits.json                   ← operator edit history
+│   └── rules.json                   ← learned style rules
 │
 └── docs/
-    └── ARCHITECTURE.md
+    ├── ARCHITECTURE.md
+    └── EVALUATION.md
 ```
 
 ---
 
-## Sample Documents
+## How to use it
 
-Six interconnected synthetic legal PDFs that simulate real-world messy inputs:
+### Step 1 — Index your documents
 
-| File | Noise Level | Content |
-|---|---|---|
-| `title_review_summary.pdf` | None (clean) | Property at 1420 Fifth Ave — Mechanics Lien, Deed of Trust |
-| `case_fact_summary.pdf` | Moderate (4%) | Hartwell v. Nexus — $38.5M SPA breach dispute |
-| `legal_notice.pdf` | None (clean) | Default notice — unpaid rent + lapsed insurance |
-| `internal_memo_scanned.pdf` | Heavy (7%) | Privilege review — clawback recommendation |
-| `contract_excerpt.pdf` | Page 2 noisy (6%) | SPA force majeure + default clauses |
-| `handwritten_notes.pdf` | Very heavy (9%) | Trial prep notes — Hartwell v. Nexus |
-
-Noise is simulated via an OCR confusables table (`l↔1↔I`, `O↔0`, `n→ri`, `m→rn`, `B→8` etc.) — matching real Tesseract error patterns.
-
----
-
-## API Reference
-
-Full interactive docs at **http://localhost:8000/docs**
-
-### Document Processing
-
+Upload a single PDF:
 ```bash
-# Upload and index a PDF
 curl -X POST http://localhost:8000/documents/upload \
   -F "file=@your_document.pdf"
+```
 
-# Bulk-process a directory (e.g., the sample data)
+Or bulk-index the sample dataset:
+```bash
 curl -X POST http://localhost:8000/documents/process-directory \
   -F "directory=./data/raw"
+```
 
-# List all indexed documents
+Check what got indexed:
+```bash
 curl http://localhost:8000/documents
 ```
 
-### Retrieval
+---
+
+### Step 2 — Search your documents (Retrieval)
+
+Before generating a draft, you can inspect what evidence the system can find. This is the retrieval layer — it searches your indexed documents and returns the most relevant passages for any query.
 
 ```bash
 curl -X POST http://localhost:8000/retrieve \
   -H "Content-Type: application/json" \
-  -d '{"query": "What liens are outstanding on the property?", "top_k": 5}'
+  -d '{
+    "query": "outstanding liens and encumbrances on the property",
+    "top_k": 5
+  }'
 ```
 
-### Draft Generation
+The response shows ranked passages from your documents, each with:
+- `text` — the actual passage from the source PDF
+- `filename` — which document it came from
+- `relevance_score` — how relevant it is (0 to 1, higher is better)
+- `bm25_score` — how well the exact keywords matched
+
+**Why use this directly?** Use `/retrieve` when you want to verify what evidence exists before generating a draft, or when you just need to search across your documents without writing a full document. When you call `/drafts/generate`, this retrieval step happens automatically — you don't have to call it manually.
+
+You can also narrow the search to specific documents:
+```bash
+curl -X POST http://localhost:8000/retrieve \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "force majeure clause written notice",
+    "top_k": 3,
+    "document_ids": ["contract_excerpt"]
+  }'
+```
+
+---
+
+### Step 3 — Generate a draft
 
 ```bash
 curl -X POST http://localhost:8000/drafts/generate \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "Summarise all encumbrances and title issues",
-    "draft_type": "title_review_summary",
-    "top_k": 6
+    "query": "Summarise the outstanding liens and title issues for the Fifth Avenue property",
+    "draft_type": "title_review_summary"
   }'
-
-# Supported draft_type values:
-#   title_review_summary | case_fact_summary | notice_summary
-#   document_checklist   | internal_memo     | general
 ```
 
-### Improvement Loop
+The response includes:
+- `draft_text` — the generated document
+- `draft_id` — save this, you need it in Step 4
+- `evidence_chunks` — the exact passages from your PDFs that the draft was based on
+- `style_rules_applied` — any learned preferences already applied (empty on first use)
+
+**Available draft types:**
+
+| Type | Output structure |
+|---|---|
+| `title_review_summary` | Property ID, vesting, encumbrances, easements, recommendation |
+| `case_fact_summary` | Parties, facts, key documents, disputed issues, current status |
+| `notice_summary` | Notice type, basis, demands, deadlines, consequences |
+| `document_checklist` | Numbered inventory of all documents found in the evidence |
+| `internal_memo` | TO/FROM/RE memo with findings and recommendations |
+| `general` | Free-form structured summary — use when unsure |
+
+---
+
+### Step 4 — Read the draft and edit it
+
+Open the `draft_text` from the response. Read it, correct it, reorder sections, change tone — whatever you'd normally do when reviewing a first-pass document.
+
+---
+
+### Step 5 — Submit your edits so the system learns
 
 ```bash
-# Submit an operator edit (triggers rule extraction via Claude)
 curl -X POST http://localhost:8000/improvement/edit \
   -H "Content-Type: application/json" \
   -d '{
-    "draft_id": "<id from generate response>",
+    "draft_id": "<draft_id from Step 3>",
     "draft_type": "title_review_summary",
-    "original_text": "<original draft>",
-    "edited_text": "<your revised version>",
-    "operator_note": "Moved recommendation to top, bolded status labels"
+    "original_text": "<paste the original draft_text>",
+    "edited_text": "<paste your corrected version>",
+    "operator_note": "Moved recommendation to top, added bold status labels"
   }'
+```
 
-# View all learned style rules
+The system will diff your two versions, ask Groq what style rules the changes reveal, and store them. For example it might learn:
+- *"Always place the Recommendation section first"*
+- *"Use bold STATUS labels on each encumbrance"*
+- *"Number encumbrances (1)(2)(3), never bullet points"*
+
+The next time you generate a draft of the same type, these rules are automatically applied.
+
+---
+
+### Checking what the system has learned
+
+```bash
+# See all learned style rules
 curl http://localhost:8000/improvement/rules
 
-# View improvement statistics
+# See improvement statistics
 curl http://localhost:8000/improvement/stats
+
+# Deactivate a bad rule
+curl -X DELETE http://localhost:8000/improvement/rules/<rule_id>
 ```
 
 ---
 
-## Running Tests
+## All endpoints
+
+### Documents
+| Method | Path | What it does |
+|---|---|---|
+| `POST` | `/documents/upload` | Upload and index a PDF |
+| `POST` | `/documents/process-directory` | Bulk-index all PDFs in a folder |
+| `GET` | `/documents` | List all indexed documents |
+| `DELETE` | `/documents/{id}` | Remove a document from the index |
+
+### Retrieval
+| Method | Path | What it does |
+|---|---|---|
+| `POST` | `/retrieve` | Search for relevant passages (raw search, no draft written) |
+
+### Drafts
+| Method | Path | What it does |
+|---|---|---|
+| `POST` | `/drafts/generate` | Generate a grounded legal draft |
+| `GET` | `/drafts/{draft_id}` | Fetch a previously generated draft |
+| `GET` | `/drafts` | List all drafts from this session |
+| `GET` | `/draft-types` | List available draft types with descriptions |
+
+### Improvement
+| Method | Path | What it does |
+|---|---|---|
+| `POST` | `/improvement/edit` | Submit your edited draft — system learns your style |
+| `GET` | `/improvement/rules` | List all learned style rules |
+| `GET` | `/improvement/edits` | Edit history |
+| `DELETE` | `/improvement/rules/{id}` | Deactivate a bad rule |
+| `GET` | `/improvement/stats` | Improvement loop statistics |
+
+### System
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/health` | System status and index stats |
+
+---
+
+## How retrieval works
+
+When you generate a draft or call `/retrieve`, the system uses a three-stage pipeline:
+
+1. **Semantic search (FAISS + sentence-transformers)** — embeds your query using `all-MiniLM-L6-v2` and finds chunks that *mean* the same thing, even if the exact words differ
+2. **Keyword scoring (BM25)** — boosts chunks that contain the exact legal terms from your query
+3. **Diversity filter (MMR)** — prevents returning 5 near-identical chunks from the same paragraph; selects results that cover different aspects of the evidence
+
+Final score = `70% semantic + 30% keyword`. You can adjust both weights in the `/retrieve` request.
+
+---
+
+## How document processing works
+
+Every uploaded PDF goes through:
+
+1. **Text extraction** — PyMuPDF reads digital text directly (fast, accurate)
+2. **OCR fallback** — if a page has fewer than 50 characters, Tesseract runs on a 2× zoom render of that page
+3. **Cleaning** — fixes Unicode ligatures, repairs hyphenated line breaks, removes page numbers and repeated headers/footers
+4. **Sentence-level chunking** — splits text into chunks of ~300 characters at sentence boundaries (not arbitrary character positions), with 2-sentence overlap between chunks so context isn't lost at boundaries
+5. **Metadata extraction** — automatically finds dates, monetary amounts, reference numbers, parties, and document type using regex patterns that work on any legal document
+
+---
+
+## How the improvement loop works
+
+```
+You generate a draft
+        ↓
+You read it and make corrections
+        ↓
+POST /improvement/edit  (original + your edited version)
+        ↓
+System diffs the two versions
+        ↓
+Groq analyses the diff: "what style rules does this reveal?"
+        ↓
+Rules stored in data/rules.json
+        ↓
+Next draft of this type → rules injected into system prompt automatically
+```
+
+Rules persist across server restarts. The more edits you submit, the more the drafts match your preferences.
+
+---
+
+## Running tests
 
 ```bash
-# Full suite (46 tests)
+# Run all 80 tests
 python -m pytest tests/ -v
 
-# Individual modules
-python -m pytest tests/test_document_processor.py -v   # 10 tests
-python -m pytest tests/test_retrieval_engine.py   -v   # 15 tests
-python -m pytest tests/test_improvement_loop.py   -v   # 12 tests
-python -m pytest tests/test_api.py               -v   #  9 tests
+# Run a specific module
+python -m pytest tests/test_document_processor.py -v
+python -m pytest tests/test_retrieval_engine.py -v
+python -m pytest tests/test_improvement_loop.py -v
+python -m pytest tests/test_api.py -v
 ```
 
-Tests use mocking for Claude API calls — no API key required to run the test suite.
+No API key is needed to run tests — Groq calls are mocked.
 
 ---
 
-## End-to-End Walkthrough
+## Sample documents
 
-```bash
-# 1. Start server
-python main.py
+Running `python scripts/generate_samples.py` creates 6 synthetic legal PDFs in `data/raw/`. They simulate real-world messy inputs:
 
-# 2. Index all sample documents
-curl -X POST http://localhost:8000/documents/process-directory \
-  -F "directory=./data/raw"
-
-# 3. Inspect what's indexed
-curl http://localhost:8000/documents
-
-# 4. Retrieve relevant evidence
-curl -X POST http://localhost:8000/retrieve \
-  -H "Content-Type: application/json" \
-  -d '{"query": "force majeure clause", "top_k": 3}'
-
-# 5. Generate a grounded draft
-curl -X POST http://localhost:8000/drafts/generate \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "Summarise Hartwell v Nexus case facts and disputed issues",
-    "draft_type": "case_fact_summary"
-  }'
-# → returns draft_id, draft_text, evidence_chunks[], style_rules_applied[]
-
-# 6. Operator submits their edited version
-curl -X POST http://localhost:8000/improvement/edit \
-  -H "Content-Type: application/json" \
-  -d '{
-    "draft_id": "<draft_id from step 5>",
-    "draft_type": "case_fact_summary",
-    "original_text": "<paste original>",
-    "edited_text":   "<paste your revised version>",
-    "operator_note": "Reorganised disputed facts, added clearer headers"
-  }'
-# → Claude extracts style rules, stores them in SQLite
-
-# 7. Generate the next draft — rules apply automatically
-curl -X POST http://localhost:8000/drafts/generate \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "Summarise Hartwell v Nexus case facts",
-    "draft_type": "case_fact_summary"
-  }'
-# → draft now reflects operator's style preferences
-```
-
----
-
-## Environment Variables
-
-| Variable | Default | Description |
+| File | Noise level | Content |
 |---|---|---|
-| `GROQ_API_KEY` | *(required)* | Anthropic API key |
-| `CLAUDE_MODEL` | `llama-3.3-70b-versatile` | Model for generation and rule extraction |
-| `FAISS_INDEX_DIR` | `./data/faiss_index` | Directory for `index.faiss` and `metadata.db` |
-| `DATA_DIR` | `./data/edits.json + rules.json` | Edits, style rules, rule usage |
-| `PROCESSED_DIR` | `./data/processed` | Per-document JSON output |
-| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | sentence-transformers model name |
-| `TOP_K_RETRIEVAL` | `5` | Default chunks returned per query |
-| `CHUNK_SIZE` | `512` | Target chunk size in characters |
-| `LOG_LEVEL` | `INFO` | Logging verbosity |
+| `title_review_summary.pdf` | Clean | Property at 1420 Fifth Ave — Mechanics Lien, Deed of Trust |
+| `case_fact_summary.pdf` | Moderate (4%) | Hartwell v. Nexus — $38.5M acquisition dispute |
+| `legal_notice.pdf` | Clean | Tenant default notice — unpaid rent + lapsed insurance |
+| `internal_memo_scanned.pdf` | Heavy (7%) | Privilege review — clawback recommendation |
+| `contract_excerpt.pdf` | Page 2 noisy (6%) | Share Purchase Agreement — force majeure and default clauses |
+| `handwritten_notes.pdf` | Very heavy (9%) | Trial prep notes — Hartwell v. Nexus |
+
+The noise simulates real OCR errors (`l↔1↔I`, `O↔0`, `n→ri`, etc.) that Tesseract produces on real scanned documents.
 
 ---
 
-## Assumptions and Tradeoffs
+## Further reading
 
-**Assumptions:**
-- Input documents are PDFs. Other formats can be added by extending `DocumentProcessor`.
-- Operator edits are submitted via API. In production this would hook into a document review UI.
-- No authentication — this is an internal tool. Production deployment should add API key auth or OAuth.
-
-**Tradeoffs:**
-- **FAISS over hosted vector DB**: zero infrastructure, exact cosine, portable. Swap `IndexFlatIP` → `IndexIVFFlat` for approximate search at scale with one line change.
-- **Local embeddings over API**: `all-MiniLM-L6-v2` runs at no cost with no latency overhead. Quality is sufficient for legal chunked retrieval.
-- **TFIDFEmbedder fallback**: ensures the system works in fully offline/restricted environments with zero extra dependencies.
-- **Prompt injection over fine-tuning**: rules apply immediately, are fully auditable, and require no training data accumulation.
-- **SQLite over Postgres**: zero config, portable. Swap `_meta_conn()` in `engine.py` and `_conn()` in `loop.py` to migrate.
-- **In-memory draft cache**: drafts live for the server session. Adding SQLite persistence is a one-function change.
-
----
-
-## Evaluation Approach and Results
-
-See [`docs/EVALUATION.md`](docs/EVALUATION.md) for the full evaluation document.
-
-Summary:
-
-| Component | Result |
-|---|---|
-| Document processing | 6 PDFs processed, 56 chunks indexed, all 4 noise levels handled |
-| Retrieval (top-1 accuracy) | 4/5 (80%) on evaluation queries |
-| Retrieval (top-3 accuracy) | 5/5 (100%) on evaluation queries |
-| Retrieval pipeline | FAISS dense + BM25 keyword + MMR diversity reranking |
-| Draft types covered | 6 (all examples from task specification + general) |
-| Grounding enforcement | `[INSUFFICIENT EVIDENCE]` markers + evidence attribution in every response |
-| Improvement loop | Rule extraction via Groq LLM, JSON persistence, auto-injection |
-| Tests | 80 tests, all passing, no API key required |
-
----
-
-## Task Alignment
-
-This system covers all four rubric areas from the assessment:
-
-| Rubric area | Points | Coverage |
-|---|---|---|
-| Document Processing | 25 | `src/document_processor/processor.py` — PyMuPDF + Tesseract OCR, cleaning pipeline, sentence-level chunking, metadata extraction |
-| Retrieval and Grounding | 25 | `src/retrieval/engine.py` — FAISS + BM25 + MMR, evidence attribution on every draft |
-| Draft Quality | 10 | `src/draft_generator/generator.py` — 6 typed templates, grounding enforcement, `[INSUFFICIENT EVIDENCE]` markers |
-| Improvement from Edits | 25 | `src/improvement/loop.py` — diff → Groq rule extraction → JSON persistence → prompt injection |
-| Code Quality | 10 | Modular `src/` layout, 80 tests, typed interfaces, error handling throughout |
-| Documentation | 5 | `README.md` + `docs/ARCHITECTURE.md` + `docs/EVALUATION.md` |
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — system design, module breakdown, data flow
+- [`docs/EVALUATION.md`](docs/EVALUATION.md) — retrieval accuracy, grounding evaluation, test coverage
