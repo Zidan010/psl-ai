@@ -14,10 +14,8 @@ build/
 venv/
 
 # Data — keep samples and raw docs, exclude generated/runtime data
-data/chroma_db/
 data/processed/
-data/psl_system.db
-
+data/faiss_index
 # Keep sample documents and outputs
 !data/raw/
 !data/samples/

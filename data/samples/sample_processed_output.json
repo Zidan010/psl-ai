@@ -1,39 +1,38 @@
 {
-  "document_id": "title_review_summary",
-  "filename": "title_review_summary.pdf",
-  "total_pages": 2,
-  "total_chunks": 2,
-  "char_count": 1744,
-  "extraction_methods": [
-    "direct"
+  "document_id": "tmpacy8b8t4",
+  "filename": "tmpacy8b8t4.pdf",
+  "file_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\tmpacy8b8t4.pdf",
+  "total_pages": 1,
+  "pages": [
+    {
+      "page_number": 1,
+      "cleaned_text": "SADIR AHMED ZIDAN AVAY\nJr. Machine Learning Engineer\n& +880 1640423606 /N\n© zidan@syntaxbd.com\n@ F#C9,H#9,R# 105, Gulshan, Dhaka IN",
+      "extraction_method": "ocr",
+      "confidence": 0.913,
+      "char_count": 131
+    }
   ],
+  "full_text": "SADIR AHMED ZIDAN AVAY\nJr. Machine Learning Engineer\n& +880 1640423606 /N\n© zidan@syntaxbd.com\n@ F#C9,H#9,R# 105, Gulshan, Dhaka IN",
   "structured_metadata": {
-    "source_file": "title_review_summary.pdf",
-    "file_reference": "PSL-2024-TR-0892",
-    "date": [
-      "March 14, 2024",
-      "June 3, 2019",
-      "May 28, 2019",
-      "January 9, 2024",
-      "February 1, 2024"
+    "source_file": "tmpacy8b8t4.pdf",
+    "emails": [
+      "zidan@syntaxbd.com"
     ],
-    "dollar_amounts": [
-      "$4,200,000",
-      "$87,500",
-      "$3,200"
-    ],
-    "document_type": "Deed"
+    "phone_numbers": [
+      "+880 1640423606"
+    ]
   },
-  "processing_notes": [],
-  "full_text_preview": "PEARSON SPECTER LITT LLP\nTITLE REVIEW SUMMARY\n==========================================================\nFile Reference :  PSL-2024-TR-0892\nPrepared By  :  Harvey Specter, Senior Partner\nReview Date  :  March 14, 2024\nProperty Addr  :  1420 Fifth Avenue, New York, NY 10028\nClient  :  Coastal Development Partners LLC\nI. PROPERTY IDENTIFICATION\nLegal Description: Lot 14, Block 22, Manhattan Grid\n  S...",
   "chunks": [
     {
-      "chunk_id": "title_review_summary__chunk_0",
-      "text_preview": "PEARSON SPECTER LITT LLP\nTITLE REVIEW SUMMARY\n==========================================================\nFile Reference :  PSL-2024-TR-0892\nPrepared B"
-    },
-    {
-      "chunk_id": "title_review_summary__chunk_1",
-      "text_preview": "foot strip\nalong northern boundary, recorded 1987, Book 1102/88.\n\nV. TITLE EXCEPTIONS AND OBSERVATIONS\n- Mechanics Lien must be released or bonded bef"
+      "chunk_id": "tmpacy8b8t4__chunk_0",
+      "document_id": "tmpacy8b8t4",
+      "filename": "tmpacy8b8t4.pdf",
+      "chunk_index": 0,
+      "text": "SADIR AHMED ZIDAN AVAY\nJr. Machine Learning Engineer\n& +880 1640423606 /N\n© zidan@syntaxbd.com\n@ F#C9,H#9,R# 105, Gulshan, Dhaka IN",
+      "sentence_count": 1
     }
+  ],
+  "processing_notes": [
+    "Page 1: only 0 chars — trying OCR"
   ]
 }

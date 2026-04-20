@@ -17,14 +17,10 @@ An internal workflow for Pearson Specter Litt that processes messy legal PDFs, r
 
 - Python 3.10+
 - A [Groq API key](https://console.groq.com) (free tier available)
-- Tesseract OCR — optional, only needed for scanned/image PDFs
-  ```bash
-  # Ubuntu/Debian
-  sudo apt-get install tesseract-ocr
+- Tesseract OCR — **required for scanned or image-based PDFs** (see installation below)
 
-  # macOS
-  brew install tesseract
-  ```
+> If you only upload regular digital PDFs (not scanned), you can skip Tesseract entirely.
+> The system will process digital PDFs perfectly without it.
 
 ---
 
@@ -54,6 +50,62 @@ Interactive API docs are at `http://localhost:8000/docs`.
 
 ---
 
+## Tesseract OCR Setup
+
+Tesseract is a **separate program** that must be installed on your operating system.
+`pip install pytesseract` (in requirements.txt) only installs the Python wrapper that talks to Tesseract —
+it does not install Tesseract itself. You need both.
+
+### Windows
+
+1. Download the Tesseract installer from:
+   **https://github.com/UB-Mannheim/tesseract/wiki**
+   (download the `.exe` file under "The latest installers are")
+
+2. Run the installer. Default install path is:
+   `C:\Program Files\Tesseract-OCR\`
+
+3. Add Tesseract to your PATH:
+   - Search "Environment Variables" in Windows Start menu
+   - Click "Environment Variables"
+   - Under "System variables", find `Path`, click Edit
+   - Click New and add: `C:\Program Files\Tesseract-OCR`
+   - Click OK on all dialogs
+   - Restart your terminal
+
+4. Verify it works:
+   ```bash
+   tesseract --version
+   ```
+
+**Alternative (no PATH change needed):** Edit `src/document_processor/processor.py` and
+uncomment/add this line at the top of the file:
+```python
+import pytesseract
+pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+```
+
+### Ubuntu / Debian
+```bash
+sudo apt-get install tesseract-ocr
+```
+
+### macOS
+```bash
+brew install tesseract
+```
+
+### Verify installation
+```bash
+tesseract --version
+# Should output something like: tesseract 5.3.x
+```
+
+> **Note:** If Tesseract is not installed, the system will log a warning and disable OCR automatically.
+> Digital PDFs (not scanned) will still be processed correctly — only scanned/image-based pages need Tesseract.
+
+---
+
 ## Environment Variables
 
 All settings live in `.env`. Only one is required:
@@ -75,7 +127,7 @@ All settings live in `.env`. Only one is required:
 psl-ai/
 ├── main.py                          ← start the server
 ├── requirements.txt
-├── .env
+├── .env.example
 │
 ├── src/
 │   ├── document_processor/
@@ -137,8 +189,17 @@ curl http://localhost:8000/documents
 
 ### Step 2 — Search your documents (Retrieval)
 
-Before generating a draft, you can inspect what evidence the system can find. This is the retrieval layer — it searches your indexed documents and returns the most relevant passages for any query.
+Before generating a draft, you can inspect what evidence the system can find. This searches your indexed documents and returns the most relevant passages for any query.
 
+**Input fields:**
+
+| Field | Required | Description |
+|---|---|---|
+| `query` | Yes | Your search question in plain English |
+| `top_k` | No (default: 5) | How many results to return (1–20) |
+| `document_ids` | No | Restrict search to specific documents by their ID |
+
+**Basic search across all documents:**
 ```bash
 curl -X POST http://localhost:8000/retrieve \
   -H "Content-Type: application/json" \
@@ -148,15 +209,7 @@ curl -X POST http://localhost:8000/retrieve \
   }'
 ```
 
-The response shows ranked passages from your documents, each with:
-- `text` — the actual passage from the source PDF
-- `filename` — which document it came from
-- `relevance_score` — how relevant it is (0 to 1, higher is better)
-- `bm25_score` — how well the exact keywords matched
-
-**Why use this directly?** Use `/retrieve` when you want to verify what evidence exists before generating a draft, or when you just need to search across your documents without writing a full document. When you call `/drafts/generate`, this retrieval step happens automatically — you don't have to call it manually.
-
-You can also narrow the search to specific documents:
+**Search within a specific document:**
 ```bash
 curl -X POST http://localhost:8000/retrieve \
   -H "Content-Type: application/json" \
@@ -166,6 +219,10 @@ curl -X POST http://localhost:8000/retrieve \
     "document_ids": ["contract_excerpt"]
   }'
 ```
+
+The response shows ranked passages, each with `text` (the actual passage), `filename` (source document), and `relevance_score` (0–1, higher is better).
+
+**Why use this directly?** Use `/retrieve` when you want to verify what evidence exists before generating a draft. When you call `/drafts/generate`, retrieval happens automatically inside — you don't need to call `/retrieve` manually.
 
 ---
 
@@ -290,7 +347,7 @@ When you generate a draft or call `/retrieve`, the system uses a three-stage pip
 2. **Keyword scoring (BM25)** — boosts chunks that contain the exact legal terms from your query
 3. **Diversity filter (MMR)** — prevents returning 5 near-identical chunks from the same paragraph; selects results that cover different aspects of the evidence
 
-Final score = `70% semantic + 30% keyword`. You can adjust both weights in the `/retrieve` request.
+Final score = `70% semantic + 30% keyword`. These weights are tuned by default — no configuration needed.
 
 ---
 

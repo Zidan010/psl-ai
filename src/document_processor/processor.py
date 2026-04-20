@@ -51,14 +51,48 @@ from src.utils.logger import get_logger
 logger = get_logger(__name__)
 
 # ── OCR availability ──────────────────────────────────────────────────────────
+#
+# TWO things must both be present for OCR to work:
+#   1. pytesseract Python package  — installed via: pip install pytesseract
+#   2. Tesseract executable        — installed on the OS, NOT via pip
+#
+# Windows : https://github.com/UB-Mannheim/tesseract/wiki
+#            After installing, add to PATH (e.g. C:\Program Files\Tesseract-OCR)
+#            OR uncomment and set the line below:
+#            pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# Ubuntu  : sudo apt-get install tesseract-ocr
+# macOS   : brew install tesseract
+#
+# If Tesseract is not found, the system falls back to direct PyMuPDF extraction.
+# Digital PDFs process fine without Tesseract. Only image-based/scanned PDFs need it.
+#
 try:
     import pytesseract
+    pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
     from PIL import Image
     import io
+    # Probe for the Tesseract executable at startup — fail loudly here
+    # rather than silently mid-processing when a scanned page is encountered.
+    pytesseract.get_tesseract_version()
     OCR_AVAILABLE = True
 except ImportError:
+    pytesseract = None
     OCR_AVAILABLE = False
-    logger.warning("pytesseract / Pillow not available — OCR fallback disabled.")
+    logger.warning(
+        "pytesseract or Pillow not installed. "
+        "OCR disabled — digital PDFs still work fine."
+    )
+except Exception:
+    # Catches TesseractNotFoundError and any other executable issues
+    OCR_AVAILABLE = False
+    logger.warning(
+        "Tesseract executable not found. OCR disabled.\n"
+        "  Windows: https://github.com/UB-Mannheim/tesseract/wiki\n"
+        "           Add install folder to PATH, or set tesseract_cmd in processor.py\n"
+        "  Ubuntu : sudo apt-get install tesseract-ocr\n"
+        "  macOS  : brew install tesseract\n"
+        "  Digital PDFs will still process correctly without Tesseract."
+    )
 
 
 # ── Data models ───────────────────────────────────────────────────────────────
@@ -266,7 +300,10 @@ _META_PATTERNS: dict[str, str] = {
     # Email addresses (useful for party identification)
     "emails": r"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}",
     # Phone numbers (loose — various formats)
-    "phone_numbers": r"\(?\d{3}\)?[\s\-\.]?\d{3}[\s\-\.]?\d{4}",
+    # Matches international (+880 1640423606, +44 20 7946 0958) and
+    # US formats ((212) 555-0100, 212-555-0100, 2125550100).
+    # The old US-only pattern \d{3}-\d{3}-\d{4} failed on international numbers.
+    "phone_numbers": r"\+?(?:\(?\d{1,4}\)?[\s\-\.]?)(?:\d{2,4}[\s\-\.]?){2,4}\d{2,4}",  # international + US
 }
 
 
@@ -467,11 +504,15 @@ def _ocr_page(page: fitz.Page) -> str:
     """
     if not OCR_AVAILABLE:
         return ""
-    mat = fitz.Matrix(2.0, 2.0)
-    pix = page.get_pixmap(matrix=mat, alpha=False)
-    img_bytes = pix.tobytes("png")
-    img = Image.open(io.BytesIO(img_bytes))
-    return pytesseract.image_to_string(img, config="--oem 3 --psm 6")
+    try:
+        mat = fitz.Matrix(2.0, 2.0)
+        pix = page.get_pixmap(matrix=mat, alpha=False)
+        img_bytes = pix.tobytes("png")
+        img = Image.open(io.BytesIO(img_bytes))
+        return pytesseract.image_to_string(img, config="--oem 3 --psm 6")
+    except Exception as exc:
+        logger.warning(f"OCR failed on page: {exc}")
+        return ""   # fall back to empty — direct extraction stays as-is
 
 
 # ══════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,34 @@
+{
+  "endpoint": "POST /improvement/edit",
+
+  "description": "This sample shows the improvement loop in action. The operator received the draft from sample_draft_output.json, made corrections, and submitted both versions. The system extracted reusable style rules from the differences.",
+
+  "request": {
+    "draft_id": "REPLACE_WITH_DRAFT_ID_FROM_GENERATE_RESPONSE",
+    "draft_type": "title_review_summary",
+    "original_text": "TITLE REVIEW SUMMARY\n====================\nI. Property Identification\n-------------------------\n\n* Property Address: 1420 Fifth Avenue, New York, NY 10028\n* Legal Description: Lot 14, Block 22, Manhattan Grid, Section 7, Map Book 44, Page 112, County Clerk NY\n* File Reference: PSL-2024-TR-0892\n\nII. Current Vesting / Ownership\n-----------------------------\n\n* Title vested in: Meridian Holdings Inc., a Delaware corporation, per Warranty Deed recorded June 3, 2019, Instrument No. 2019-0044821\n\nIII. Encumbrances and Liens\n-------------------------\n\n1. Deed of Trust - First National Bank of New York\n   * Principal: $4,200,000\n   * Dated: May 28, 2019\n   * Recorded: June 3, 2019\n2. Mechanics Lien - Allied Construction Group\n   * Amount: $87,500\n   * Filed: January 9, 2024\n   * Instrument No.: 2024-0003301\n   * Status: Unresolved - requires immediate attention\n3. Municipal Assessment - Sidewalk Repair\n   * Amount: $3,200\n   * Levied: February 1, 2024\n   * Status: Unpaid\n\nIV. Easements and Restrictions\n---------------------------\n\n[INSUFFICIENT EVIDENCE — REVIEW REQUIRED]\n\nV. Title Exceptions and Issues Identified\n--------------------------------------\n\n* Mechanics Lien must be released or bonded before close\n* 2017 survey on file; updated ALTA survey recommended\n* Zoning R-8 residential; verify commercial use compliance\n\nVI. Recommendation\n-----------------\n\nTitle is NOT clear for transfer in current condition.",
+    "edited_text": "TITLE REVIEW SUMMARY\n====================\n\nRECOMMENDATION (SUMMARY)\n-------------------------\nTitle is NOT clear for transfer. Three conditions must be resolved before closing:\n(1) Release or bond the Mechanics Lien — Allied Construction Group ($87,500)\n(2) Pay outstanding Municipal Assessment — Sidewalk Repair ($3,200)\n(3) Obtain updated ALTA survey (current survey dated 2017)\n\nI. Property Identification\n--------------------------\n* Property Address: 1420 Fifth Avenue, New York, NY 10028\n* Legal Description: Lot 14, Block 22, Manhattan Grid, Section 7, Map Book 44, Page 112, County Clerk NY\n* File Reference: PSL-2024-TR-0892\n* Prepared By: Harvey Specter, Senior Partner\n* Review Date: March 14, 2024\n\nII. Current Vesting / Ownership\n--------------------------------\nTitle vested in Meridian Holdings Inc. (Delaware corporation) per Warranty Deed recorded June 3, 2019 (Instrument No. 2019-0044821).\n\nIII. Encumbrances and Liens\n----------------------------\n(1) Deed of Trust — First National Bank of New York\n * Principal: $4,200,000\n * Recorded: June 3, 2019\n * STATUS: OUTSTANDING — payoff required at closing.\n\n(2) Mechanics Lien — Allied Construction Group\n * Amount: $87,500\n * Filed: January 9, 2024 (Instrument: 2024-0003301)\n * STATUS: UNRESOLVED — requires immediate attention prior to closing.\n\n(3) Municipal Assessment — Sidewalk Repair\n * Amount: $3,200\n * Levied: February 1, 2024\n * STATUS: UNPAID.\n\nIV. Easements and Restrictions\n--------------------------------\n**[INSUFFICIENT EVIDENCE — REVIEW REQUIRED]\n\nV. Title Exceptions and Issues Identified**\n------------------------------------------\n* Lien Requirement: Mechanics Lien (III.2) must be released or bonded before closing.\n* Survey Requirement: Survey on file dates from 2017. Updated ALTA survey strongly recommended given planned construction activity.\n* Zoning Compliance: Zoning confirmed R-8 residential. Verify compliance if commercial use intended.\n\nVI. Full Recommendation\n------------------------\nTitle is NOT clear for transfer in current condition. Resolution of items III.2 and III.3 is required. Updated survey strongly advised prior to closing. The outstanding Deed of Trust (III.1) will require payoff and release at closing in the normal course.",
+    "operator_note": "Moved the Recommendation to the top as a summary block so reviewers see the title status immediately without reading the full document. Changed encumbrances from bullet points to numbered format (1)(2)(3) with bold STATUS labels for fast scanning. Changed em-dashes to consistent formatting throughout. Added payoff note to the Deed of Trust entry. Expanded the final Recommendation section to reference specific items by number."
+  },
+
+  "response": {
+    "edit_id": "bad8fb0094993293",
+    "draft_type": "title_review_summary",
+    "diff_summary": "REMOVED:\n  - \n  - \n  - * Title vested in: Meridian Holdings Inc., a Delaware corporation, per Warranty Deed recorded June 3, 2019, Instrument No. 2019-0044821\n  - 1. Deed of Trust - First National Bank of New York\n  - * Principal: $4,200,000\n  - * Dated: May 28, 2019\n  - * Recorded: June 3, 2019\n  - 2. Mechanics Lien - Allied Construction Group\n  - * Amount: $87,500\n  - * Filed: January 9, 2024\nADDED:\n  + \n  + RECOMMENDATION (SUMMARY)\n  + -------------------------\n  + Title is NOT clear for transfer. Three conditions must be resolved before closing:\n  + (1) Release or bond the Mechanics Lien — Allied Construction Group ($87,500)\n  + (2) Pay outstanding Municipal Assessment — Sidewalk Repair ($3,200)\n  + (3) Obtain updated ALTA survey (current survey dated 2017)\n  + \n  + --------------------------\n  + * Prepared By: Harvey Specter, Senior Partner\nChange ratio: 74.6%",
+    "rules_extracted": 5,
+    "rules_learned": [
+        "Place the Recommendation section at the beginning of the document for immediate visibility",
+        "Use numbered formats (1)(2)(3) for listing conditions or encumbrances",
+        "Prioritize concise summary information over detailed descriptions",
+        "Use consistent formatting throughout the document",
+        "Include specific details such as amounts and dates when referencing liens or assessments"
+    ],
+    "message": "Edit captured. 5 new rule(s) learned. Total active rules for 'title_review_summary': 5. These rules will be applied to your next draft automatically."
+    },
+
+  "follow_up": {
+    "description": "After submitting this edit, the next call to POST /drafts/generate for draft_type 'title_review_summary' will automatically apply the learned rules above. The style_rules_applied field in the next draft response will show them.",
+    "verification_endpoint": "GET /improvement/rules",
+    "stats_endpoint": "GET /improvement/stats"
+  }
+}

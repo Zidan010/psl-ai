@@ -1,36 +1,61 @@
 {
-  "query": "outstanding liens mechanics lien property",
-  "total_found": 4,
-  "index_type": "FAISS IndexFlatIP (cosine)",
-  "embedding_backend": "tfidf",
-  "chunks": [
-    {
-      "chunk_id": "title_review_summary__chunk_0",
-      "filename": "title_review_summary.pdf",
-      "relevance_score": 0.5915,
-      "chunk_index": 0,
-      "snippet": "PEARSON SPECTER LITT LLP\nTITLE REVIEW SUMMARY\n==========================================================\nFile Reference :  PSL-2024-TR-0892\nPrepared By  :  Harvey Specter, Senior Partner\nReview Date  "
-    },
-    {
-      "chunk_id": "title_review_summary__chunk_1",
-      "filename": "title_review_summary.pdf",
-      "relevance_score": 0.5464,
-      "chunk_index": 1,
-      "snippet": "foot strip\nalong northern boundary, recorded 1987, Book 1102/88.\n\nV. TITLE EXCEPTIONS AND OBSERVATIONS\n- Mechanics Lien must be released or bonded before close.\n- 2017 survey on file; updated ALTA sur"
-    },
-    {
-      "chunk_id": "legal_notice__chunk_0",
-      "filename": "legal_notice.pdf",
-      "relevance_score": 0.5322,
-      "chunk_index": 0,
-      "snippet": "NOTICE OF DEFAULT AND DEMAND FOR CURE\n==========================================================\nDate  :  April 2, 2024\nReference :  PSL/ND/2024/0044\nTO:\n  Orion Real Estate Fund II LP\n  c/o Orion Ass"
-    },
-    {
-      "chunk_id": "legal_notice__chunk_1",
-      "filename": "legal_notice.pdf",
-      "relevance_score": 0.5237,
-      "chunk_index": 1,
-      "snippet": "d certificate of insurance per\n  Lease Exhibit C specifications.\n\nFAILURE TO CURE\nFailure to cure will result in Landlord exercising all\nrights under the Lease and New York law, including\ntermination "
-    }
-  ]
+  "endpoint": "POST /retrieve",
+
+  "request": {
+    "query": "What liens and encumbrances are outstanding on the property?",
+    "top_k": 5
+  },
+
+  "response": {
+    "query": "What liens and encumbrances are outstanding on the property?",
+    "total_found": 5,
+    "retrieval_pipeline": "FAISS dense search → BM25 keyword scoring → MMR diversity reranking",
+    "chunks": [
+      {
+        "chunk_id": "title_review_summary__chunk_4",
+        "document_id": "title_review_summary",
+        "filename": "title_review_summary.pdf",
+        "text": "ENCUMBRANCES AND LIENS\n1. Deed of Trust - First National Bank of New York\n Principal: $4,200,000 | Dated: May 28, 2019\n Recorded: June 3, 2019 | Instr.",
+        "chunk_index": 4,
+        "relevance_score": 0.8475,
+        "bm25_score": 1
+      },
+      {
+        "chunk_id": "title_review_summary__chunk_8",
+        "document_id": "title_review_summary",
+        "filename": "title_review_summary.pdf",
+        "text": "V. TITLE EXCEPTIONS AND OBSERVATIONS\n- Mechanics Lien must be released or bonded before close.\n- 2017 survey on file; updated ALTA survey recommended.\n- Zoning R-8 residential; verify commercial use compliance. VI. RECOMMENDATION\nTitle is NOT clear for transfer in current condition.",
+        "chunk_index": 8,
+        "relevance_score": 0.6505,
+        "bm25_score": 0.4099
+      },
+      {
+        "chunk_id": "title_review_summary__chunk_0",
+        "document_id": "title_review_summary",
+        "filename": "title_review_summary.pdf",
+        "text": "PEARSON SPECTER LITT LLP\nTITLE REVIEW SUMMARY\n==========================================================\nFile Reference : PSL-2024-TR-0892\nPrepared By : Harvey Specter, Senior Partner\nReview Date : March 14, 2024\nProperty Addr : 1420 Fifth Avenue, New York, NY 10028\nClient : Coastal Development Partners LLC\nI. PROPERTY IDENTIFICATION\nLegal Description: Lot 14, Block 22, Manhattan Grid\n Section 7, Map Book 44, Page 112, County Clerk NY.",
+        "chunk_index": 0,
+        "relevance_score": 0.6389,
+        "bm25_score": 0.5219
+      },
+      {
+        "chunk_id": "title_review_summary__chunk_5",
+        "document_id": "title_review_summary",
+        "filename": "title_review_summary.pdf",
+        "text": "No. 2019-0044822\n STATUS: OUTSTANDING - payoff required at closing.\n2. Mechanics Lien - Allied Construction Group\n Amount: $87,500 | Filed: January 9, 2024\n Instrument No.: 2024-0003301\n STATUS: UNRESOLVED - requires immediate attention.\n3. Municipal Assessment - Sidewalk Repair\n Amount: $3,200 | Levied: February 1, 2024\n STATUS: UNPAID.",
+        "chunk_index": 5,
+        "relevance_score": 0.5853,
+        "bm25_score": 0.3273
+      },
+      {
+        "chunk_id": "title_review_summary__chunk_2",
+        "document_id": "title_review_summary",
+        "filename": "title_review_summary.pdf",
+        "text": "VESTING\nTitle vested in Meridian Holdings Inc., a Delaware\ncorporation, per Warranty Deed recorded June 3, 2019,\nInstrument No. 2019-0044821. III. ENCUMBRANCES AND LIENS\n1. Deed of Trust - First National Bank of New York\n Principal: $4,200,000 | Dated: May 28, 2019\n Recorded: June 3, 2019 | Instr.",
+        "chunk_index": 2,
+        "relevance_score": 0.7184,
+        "bm25_score": 0.7575
+      }
+    ]
+  }
 }

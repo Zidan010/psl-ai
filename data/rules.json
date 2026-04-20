@@ -1,62 +1,62 @@
 [
   {
-    "rule_id": "590647b81ef6d777",
-    "draft_type": "case_fact_summary",
-    "rule_text": "Use 'v.' to separate parties in the case overview",
+    "rule_id": "fc658b56ab10df46",
+    "draft_type": "title_review_summary",
+    "rule_text": "Place the Recommendation section at the beginning of the document for immediate visibility",
     "source_edit_ids": [
-      "b244a0e4fa856535"
+      "bad8fb0094993293"
     ],
     "confidence": 1.0,
     "active": true,
-    "created_at": 1776627128.300512,
-    "updated_at": 1776627128.300512
+    "created_at": 1776714467.0078905,
+    "updated_at": 1776714467.0078905
   },
   {
-    "rule_id": "2a9080fd576eba4d",
-    "draft_type": "case_fact_summary",
-    "rule_text": "Use 'Hon.' as a title for judges",
+    "rule_id": "d44e481a1e6f98b4",
+    "draft_type": "title_review_summary",
+    "rule_text": "Use numbered formats (1)(2)(3) for listing conditions or encumbrances",
     "source_edit_ids": [
-      "b244a0e4fa856535"
+      "bad8fb0094993293"
     ],
     "confidence": 1.0,
     "active": true,
-    "created_at": 1776627128.3017936,
-    "updated_at": 1776627128.3017936
+    "created_at": 1776714467.010937,
+    "updated_at": 1776714467.010937
   },
   {
-    "rule_id": "3951dc76d000c90c",
-    "draft_type": "case_fact_summary",
-    "rule_text": "Use parentheses to clarify party names in the background facts",
+    "rule_id": "a3e838f7564f129d",
+    "draft_type": "title_review_summary",
+    "rule_text": "Prioritize concise summary information over detailed descriptions",
     "source_edit_ids": [
-      "b244a0e4fa856535"
+      "bad8fb0094993293"
     ],
     "confidence": 1.0,
     "active": true,
-    "created_at": 1776627128.3030112,
-    "updated_at": 1776627128.3030112
+    "created_at": 1776714467.012175,
+    "updated_at": 1776714467.012175
   },
   {
-    "rule_id": "36438d7507aeca93",
-    "draft_type": "case_fact_summary",
-    "rule_text": "Use a colon to separate document names from dates in the key documents section",
+    "rule_id": "a728c37cb782b4db",
+    "draft_type": "title_review_summary",
+    "rule_text": "Use consistent formatting throughout the document",
     "source_edit_ids": [
-      "b244a0e4fa856535"
+      "bad8fb0094993293"
     ],
     "confidence": 1.0,
     "active": true,
-    "created_at": 1776627128.304341,
-    "updated_at": 1776627128.304341
+    "created_at": 1776714467.0131557,
+    "updated_at": 1776714467.0131557
   },
   {
-    "rule_id": "7eab48882bafc706",
-    "draft_type": "case_fact_summary",
-    "rule_text": "Include dollar amounts for key financial figures, such as deposits",
+    "rule_id": "a08850d5f0d621fd",
+    "draft_type": "title_review_summary",
+    "rule_text": "Include specific details such as amounts and dates when referencing liens or assessments",
     "source_edit_ids": [
-      "b244a0e4fa856535"
+      "bad8fb0094993293"
     ],
     "confidence": 1.0,
     "active": true,
-    "created_at": 1776627128.305677,
-    "updated_at": 1776627128.305677
+    "created_at": 1776714467.0155945,
+    "updated_at": 1776714467.0155945
   }
 ]

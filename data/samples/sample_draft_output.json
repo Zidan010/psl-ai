@@ -1,0 +1,61 @@
+{
+  "endpoint": "POST /drafts/generate",
+
+  "request": {
+    "query": "Summarise the outstanding liens, encumbrances, and title issues for the Fifth Avenue property and provide a recommendation",
+    "draft_type": "title_review_summary",
+    "top_k": 6
+  },
+
+  "response": {
+    "draft_id": "title_review_summary__c57b06__713989",
+    "draft_type": "title_review_summary",
+    "query": "Summarise the outstanding liens, encumbrances, and title issues for the Fifth Avenue property and provide a recommendation",
+    "draft_text": "TITLE REVIEW SUMMARY\n====================\nI. Property Identification\n-------------------------\n\n* Property Address: 1420 Fifth Avenue, New York, NY 10028\n* Legal Description: Lot 14, Block 22, Manhattan Grid, Section 7, Map Book 44, Page 112, County Clerk NY\n* File Reference: PSL-2024-TR-0892\n\nII. Current Vesting / Ownership\n-----------------------------\n\n* Title vested in: Meridian Holdings Inc., a Delaware corporation, per Warranty Deed recorded June 3, 2019, Instrument No. 2019-0044821\n\nIII. Encumbrances and Liens\n-------------------------\n\n1. Deed of Trust - First National Bank of New York\n   * Principal: $4,200,000\n   * Dated: May 28, 2019\n   * Recorded: June 3, 2019\n2. Mechanics Lien - Allied Construction Group\n   * Amount: $87,500\n   * Filed: January 9, 2024\n   * Instrument No.: 2024-0003301\n   * Status: Unresolved - requires immediate attention\n3. Municipal Assessment - Sidewalk Repair\n   * Amount: $3,200\n   * Levied: February 1, 2024\n   * Status: Unpaid\n\nIV. Easements and Restrictions\n---------------------------\n\n[INSUFFICIENT EVIDENCE — REVIEW REQUIRED]\n\nV. Title Exceptions and Issues Identified\n--------------------------------------\n\n* Mechanics Lien must be released or bonded before close\n* 2017 survey on file; updated ALTA survey recommended\n* Zoning R-8 residential; verify commercial use compliance\n\nVI. Recommendation\n-----------------\n\nTitle is NOT clear for transfer in current condition.",
+    "evidence_chunks": [
+        {
+        "chunk_id": "title_review_summary__chunk_0",
+        "filename": "title_review_summary.pdf",
+        "relevance_score": 0.8361,
+        "snippet": "PEARSON SPECTER LITT LLP\nTITLE REVIEW SUMMARY\n==========================================================\nFile Reference : PSL-2024-TR-0892\nPrepared By : Harvey Specter, Senior Partner\nReview Date : Ma..."
+        },
+        {
+        "chunk_id": "title_review_summary__chunk_8",
+        "filename": "title_review_summary.pdf",
+        "relevance_score": 0.7518,
+        "snippet": "V. TITLE EXCEPTIONS AND OBSERVATIONS\n- Mechanics Lien must be released or bonded before close.\n- 2017 survey on file; updated ALTA survey recommended.\n- Zoning R-8 residential; verify commercial use c..."
+        },
+        {
+        "chunk_id": "title_review_summary__chunk_4",
+        "filename": "title_review_summary.pdf",
+        "relevance_score": 0.7648,
+        "snippet": "ENCUMBRANCES AND LIENS\n1. Deed of Trust - First National Bank of New York\n Principal: $4,200,000 | Dated: May 28, 2019\n Recorded: June 3, 2019 | Instr."
+        },
+        {
+        "chunk_id": "legal_notice__chunk_0",
+        "filename": "legal_notice.pdf",
+        "relevance_score": 0.7416,
+        "snippet": "NOTICE OF DEFAULT AND DEMAND FOR CURE\n==========================================================\nDate : April 2, 2024\nReference : PSL/ND/2024/0044\nTO:\n Orion Real Estate Fund II LP\n c/o Orion Asset Ma..."
+        },
+        {
+        "chunk_id": "title_review_summary__chunk_2",
+        "filename": "title_review_summary.pdf",
+        "relevance_score": 0.7265,
+        "snippet": "VESTING\nTitle vested in Meridian Holdings Inc., a Delaware\ncorporation, per Warranty Deed recorded June 3, 2019,\nInstrument No. 2019-0044821. III. ENCUMBRANCES AND LIENS\n1. Deed of Trust - First Natio..."
+        },
+        {
+        "chunk_id": "title_review_summary__chunk_5",
+        "filename": "title_review_summary.pdf",
+        "relevance_score": 0.5563,
+        "snippet": "No. 2019-0044822\n STATUS: OUTSTANDING - payoff required at closing.\n2. Mechanics Lien - Allied Construction Group\n Amount: $87,500 | Filed: January 9, 2024\n Instrument No.: 2024-0003301\n STATUS: UNRES..."
+        }
+    ],
+    "style_rules_applied": [],
+    "document_ids": [
+        "title_review_summary",
+        "legal_notice"
+    ],
+    "model_used": "llama-3.3-70b-versatile",
+    "warnings": []
+    }
+}

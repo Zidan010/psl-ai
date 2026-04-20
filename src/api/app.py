@@ -144,6 +144,8 @@ async def upload_document(file: UploadFile = File(...)):
     ),
 )
 def process_directory(directory: str = Form(...)):
+    if not directory.strip():
+        raise HTTPException(status_code=400, detail="directory path must not be empty.")
     directory_path = Path(directory)
     if not directory_path.exists():
         raise HTTPException(status_code=404, detail=f"Directory not found: {directory}")
@@ -222,12 +224,29 @@ def delete_document(document_id: str):
 )
 def retrieve(request: RetrieveRequest):
     retrieval = get_retrieval()
+
+    # Validate: index must have documents
+    if retrieval._index.ntotal == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="No documents are indexed yet. Upload at least one PDF via POST /documents/upload first."
+        )
+
+    # Validate: if document_ids provided, check they actually exist
+    if request.document_ids:
+        indexed_ids = {d["document_id"] for d in retrieval.list_documents()}
+        invalid = [d for d in request.document_ids if d not in indexed_ids]
+        if invalid:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Document ID(s) not found in index: {invalid}. "
+                       f"Available IDs: {sorted(indexed_ids)}"
+            )
+
     chunks = retrieval.retrieve(
         query=request.query,
         top_k=request.top_k,
         document_ids=request.document_ids,
-        semantic_weight=request.semantic_weight,
-        mmr_lambda=request.mmr_lambda,
     )
     return RetrieveResponse(
         query=request.query,
@@ -287,6 +306,24 @@ def generate_draft(request: GenerateDraftRequest):
     retrieval   = get_retrieval()
     generator   = get_generator()
     improvement = get_improvement()
+
+    # Validate: index must have documents
+    if retrieval._index.ntotal == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="No documents are indexed yet. Upload at least one PDF via POST /documents/upload first."
+        )
+
+    # Validate: if document_ids provided, check they actually exist
+    if request.document_ids:
+        indexed_ids = {d["document_id"] for d in retrieval.list_documents()}
+        invalid = [d for d in request.document_ids if d not in indexed_ids]
+        if invalid:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Document ID(s) not found in index: {invalid}. "
+                       f"Available IDs: {sorted(indexed_ids)}"
+            )
 
     chunks      = retrieval.retrieve(
         query=request.query, top_k=request.top_k, document_ids=request.document_ids
@@ -495,7 +532,9 @@ def list_edits(draft_type: Optional[str] = Query(default=None)):
     ),
 )
 def deactivate_rule(rule_id: str):
-    get_improvement().deactivate_rule(rule_id)
+    success = get_improvement().deactivate_rule(rule_id)
+    if not success:
+        raise HTTPException(status_code=404, detail=f"Rule '{rule_id}' not found.")
     return {"message": f"Rule '{rule_id}' deactivated. It will no longer be applied to drafts."}
 
 
