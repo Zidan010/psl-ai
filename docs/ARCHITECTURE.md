@@ -1,4 +1,4 @@
-# Architecture Overview — PSL AI Document System
+# Architecture Overview - PSL AI Document System
 
 ## High-Level Design
 
@@ -6,20 +6,20 @@
 ┌──────────────────────────────────────────────────────────────────────┐
 │                   Pearson Specter Litt AI System                     │
 │                                                                      │
-│  ┌─────────────┐   ┌─────────────┐   ┌──────────────────────────┐   │
-│  │  /documents │   │  /retrieve  │   │     /drafts/generate     │   │
-│  │  (FastAPI)  │   │  (FastAPI)  │   │       (FastAPI)          │   │
-│  └──────┬──────┘   └──────┬──────┘   └────────────┬─────────────┘   │
+│  ┌─────────────┐   ┌─────────────┐   ┌──────────────────────────┐    │
+│  │  /documents │   │  /retrieve  │   │     /drafts/generate     │    │
+│  │  (FastAPI)  │   │  (FastAPI)  │   │       (FastAPI)          │    │
+│  └──────┬──────┘   └──────┬──────┘   └────────────┬─────────────┘    │
+│         │                 │                       │                  │
+│  ┌──────▼──────┐   ┌──────▼──────┐   ┌────────────▼─────────────┐    │
+│  │  Document   │   │  Retrieval  │   │     Draft Generator      │    │
+│  │  Processor  │──▶│   Engine    │──▶│   (Groq - Llama 3.3 70B) │   │
+│  └─────────────┘   └─────────────┘   └────────────┬─────────────┘    │
 │         │                 │                        │                 │
-│  ┌──────▼──────┐   ┌──────▼──────┐   ┌────────────▼─────────────┐   │
-│  │  Document   │   │  Retrieval  │   │     Draft Generator      │   │
-│  │  Processor  │──▶│   Engine    │──▶│   (Groq — Llama 3.3 70B) │   │
-│  └─────────────┘   └─────────────┘   └────────────┬─────────────┘   │
-│         │                 │                        │                 │
-│  ┌──────▼──────┐   ┌──────▼──────┐   ┌────────────▼─────────────┐   │
-│  │ PyMuPDF +   │   │    FAISS    │   │    Improvement Loop      │   │
-│  │ Tesseract   │   │ IndexFlatIP │   │  (Groq + JSON stores)    │   │
-│  └─────────────┘   │  +          │   └──────────────────────────┘   │
+│  ┌──────▼──────┐   ┌──────▼──────┐   ┌────────────▼─────────────┐    │
+│  │ PyMuPDF +   │   │    FAISS    │   │    Improvement Loop      │    │
+│  │ Tesseract   │   │ IndexFlatIP │   │  (Groq + JSON stores)    │    │
+│  └─────────────┘   │  +          │   └──────────────────────────┘    │
 │                    │  JSON       │                                   │
 │                    │  metadata   │                                   │
 │                    └─────────────┘                                   │
@@ -39,6 +39,7 @@ data/
 │   └── metadata.json           ← maps faiss_id → chunk text + metadata
 ├── edits.json                  ← all captured operator edit records
 └── rules.json                  ← all learned style rules (active + inactive)
+└── samples/                    ← all sample input output json
 ```
 
 ---
@@ -88,8 +89,8 @@ PDF file
 A paragraph chunk can contain 4–5 unrelated clauses. When embedded as one vector, the embedding averages across all those meanings, making retrieval imprecise. Sentence chunks (50–150 chars) capture one idea each, so their embeddings are sharp and retrieval is accurate.
 
 **Key design choices:**
-- OCR activates only on sparse pages — clean PDFs are never slowed by Tesseract.
-- Chunking is idempotent — re-processing the same file produces identical chunk IDs.
+- OCR activates only on sparse pages - clean PDFs are never slowed by Tesseract.
+- Chunking is idempotent - re-processing the same file produces identical chunk IDs.
 - Processing results are saved as human-inspectable JSON in `data/processed/`.
 
 ---
@@ -120,13 +121,13 @@ Query string
 ```
 
 **Why FAISS?**
-- Runs entirely in-process — no database server required.
+- Runs entirely in-process - no database server required.
 - `IndexFlatIP` on L2-normalised vectors = exact cosine similarity.
 - Binary index file (`index.faiss`) is portable and loads in milliseconds.
 
-**Two-file storage — why FAISS needs a sidecar:**
+**Two-file storage - why FAISS needs a sidecar:**
 
-FAISS stores only float32 vectors — it has no concept of text or metadata. A JSON sidecar (`metadata.json`) maps the integer vector ID that FAISS returns back to the chunk text, filename, document ID, and chunk index.
+FAISS stores only float32 vectors - it has no concept of text or metadata. A JSON sidecar (`metadata.json`) maps the integer vector ID that FAISS returns back to the chunk text, filename, document ID, and chunk index.
 
 | File | Contents | Purpose |
 |---|---|---|
@@ -135,7 +136,7 @@ FAISS stores only float32 vectors — it has no concept of text or metadata. A J
 
 **Embedding backends:**
 - Primary: `sentence-transformers/all-MiniLM-L6-v2` (384-dim, fast, high quality)
-- Fallback: built-in `TFIDFEmbedder` (1024-dim hashed features, zero network, pure Python + numpy) — activates automatically if the model cannot be downloaded
+- Fallback: built-in `TFIDFEmbedder` (1024-dim hashed features, zero network, pure Python + numpy) - activates automatically if the model cannot be downloaded
 
 **Document deletion:**
 FAISS `IndexFlatIP` does not support selective deletion. When a document is removed, the engine rebuilds the index from remaining entries in `metadata.json`.
@@ -175,10 +176,10 @@ User prompt
 
 **Grounding enforcement:**
 - Evidence chunks are numbered and source-labelled in every prompt.
-- `[INSUFFICIENT EVIDENCE — REVIEW REQUIRED]` flags gaps instead of allowing fabrication.
-- Every response includes the exact `evidence_chunks[]` used — reviewers can verify any claim.
+- `[INSUFFICIENT EVIDENCE - REVIEW REQUIRED]` flags gaps instead of allowing fabrication.
+- Every response includes the exact `evidence_chunks[]` used - reviewers can verify any claim.
 
-**Model used:** Groq API — `llama-3.3-70b-versatile`
+**Model used:** Groq API - `llama-3.3-70b-versatile`
 
 ---
 
@@ -214,13 +215,13 @@ At generation time:
       → Groq follows them automatically in every subsequent draft
 ```
 
-**Persistence — why JSON instead of a database:**
+**Persistence - why JSON instead of a database:**
 Write frequency is low (only on operator submissions) and the dataset is small (tens to hundreds of records). JSON files are zero-dependency, human-inspectable, and trivially portable. `edits.json` and `rules.json` both survive server restarts.
 
 **Why prompt injection over fine-tuning:**
-- Rules take effect immediately — no training data accumulation needed.
+- Rules take effect immediately - no training data accumulation needed.
 - Every rule is human-readable and can be deactivated via `DELETE /improvement/rules/{id}`.
-- Rules are scoped per `draft_type` — title-review rules don't affect memo generation.
+- Rules are scoped per `draft_type` - title-review rules don't affect memo generation.
 
 ---
 
@@ -273,8 +274,8 @@ FastAPI application with full interactive docs at `http://localhost:8000/docs`.
 | Decision | Choice | Alternative considered | Reason |
 |---|---|---|---|
 | Vector index | FAISS IndexFlatIP | Pinecone, Weaviate, ChromaDB | Zero infrastructure, exact cosine similarity, portable binary |
-| Metadata store | JSON file alongside FAISS | SQLite, Postgres | Low write frequency, small dataset, zero dependencies |
-| Edit/rule store | JSON files (edits.json, rules.json) | SQLite | Same reasoning — simple, inspectable, no server needed |
+| Metadata store | JSON file alongside FAISS | Low write frequency, small dataset, zero dependencies |
+| Edit/rule store | JSON files (edits.json, rules.json) | Same reasoning - simple, inspectable, no server needed |
 | Embeddings | all-MiniLM-L6-v2 (384-dim) | text-embedding-3-small | No API cost, runs locally |
 | Fallback embedder | Built-in TFIDFEmbedder | None | System works in offline/restricted environments |
 | Retrieval pipeline | FAISS + BM25 + MMR | FAISS alone | BM25 catches exact legal terms; MMR ensures diverse evidence |
@@ -282,14 +283,14 @@ FastAPI application with full interactive docs at `http://localhost:8000/docs`.
 | Rule application | Prompt injection | Fine-tuning | Immediate effect, fully auditable, no retraining needed |
 | OCR | Tesseract | AWS Textract, Azure OCR | Free, offline, no cloud dependency |
 | Chunking | Sentence-aware sliding window | Fixed-size paragraph splitting | Sharper embeddings, better retrieval precision |
-| Draft cache | In-memory dict | JSON/SQLite persistence | Sufficient for session scope; easy to extend |
+| Draft cache | In-memory dict | JSON persistence | Sufficient for session scope; easy to extend |
 
 ---
 
 ## Scalability Path
 
-- **FAISS index**: swap `IndexFlatIP` for `IndexIVFFlat` or `IndexHNSWFlat` for approximate nearest-neighbour search at millions of vectors — same interface, one config change.
+- **FAISS index**: swap `IndexFlatIP` for `IndexIVFFlat` or `IndexHNSWFlat` for approximate nearest-neighbour search at millions of vectors - same interface, one config change.
 - **Embeddings**: replace `all-MiniLM-L6-v2` with any `sentence-transformers`-compatible model by changing `EMBEDDING_MODEL` in `.env`.
-- **Metadata/rule stores**: replace `_MetadataStore` and `_JSONStore` with a database-backed equivalent — the interface stays the same.
-- **Processor**: stateless — trivially parallelisable with `concurrent.futures.ProcessPoolExecutor`.
+- **Metadata/rule stores**: replace `_MetadataStore` and `_JSONStore` with a database-backed equivalent - the interface stays the same.
+- **Processor**: stateless - trivially parallelisable with `concurrent.futures.ProcessPoolExecutor`.
 - **Draft types**: add a new type by adding one entry to `_DRAFT_INSTRUCTIONS` in `generator.py`.
